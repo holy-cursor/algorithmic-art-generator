@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Algorithmic Art Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 280px 1fr;
+                gap: 20px;
+            }
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+            font-size: 1.1rem;
+        }
+
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .algorithm-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 12px 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .algorithm-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .algorithm-btn.active {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .palette-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .palette-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .palette-btn.active {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .canvas-container h3 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        #artCanvas {
+            max-width: 100%;
+            max-height: 600px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #000;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ffd700;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .parameters {
+            margin-top: 20px;
+        }
+
+        .parameter-group {
+            margin-bottom: 15px;
+        }
+
+        .parameter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .parameter-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .parameter-group input[type="number"] {
+            width: 100%;
+            padding: 5px;
+            border: none;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .parameter-group input[type="number"]::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .info-panel h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gallery-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .gallery-item p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .algorithm-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            .palette-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .controls {
+                padding: 20px;
+            }
+            
+            .canvas-container {
+                padding: 15px;
+            }
+            
+            #artCanvas {
+                max-height: 400px;
+            }
+            
+            .action-buttons {
+                gap: 8px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .palette-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .controls {
+                padding: 15px;
+            }
+            
+            .canvas-container {
+                padding: 10px;
+            }
+            
+            #artCanvas {
+                max-height: 300px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Advanced Algorithmic Art Generator</h1>
+            <p>Create stunning mathematical art with 12+ algorithms and infinite variations</p>
+        </div>
+
+        <div class="main-content">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>🎯 Algorithms</h3>
+                    <div class="algorithm-grid" id="algorithmGrid">
+                        <!-- Algorithms will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎨 Color Palettes</h3>
+                    <div class="palette-grid" id="paletteGrid">
+                        <!-- Palettes will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>⚙️ Parameters</h3>
+                    <div class="parameters" id="parameters">
+                        <!-- Parameters will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎮 Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn" onclick="generateArt()">Generate Art</button>
+                        <button class="btn success" onclick="downloadArt()">Download PNG</button>
+                        <button class="btn secondary" onclick="saveToGallery()">Save to Gallery</button>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <h4>ℹ️ How to Use</h4>
+                    <p>1. Select an algorithm from the grid above</p>
+                    <p>2. Choose a color palette</p>
+                    <p>3. Adjust parameters if desired</p>
+                    <p>4. Click "Generate Art" to create</p>
+                    <p>5. Download or save your creations!</p>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <h3>Your Algorithmic Art</h3>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Generating beautiful art...</p>
+                </div>
+                <canvas id="artCanvas" width="800" height="600" style="display: none;"></canvas>
+                <div id="noArt" style="padding: 40px; color: rgba(255,255,255,0.6);">
+                    <h4>🎨 Ready to Create Art!</h4>
+                    <p>Select an algorithm and click "Generate Art" to begin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery" id="gallery">
+            <h3 style="grid-column: 1 / -1; margin-bottom: 20px; text-align: center;">🖼️ Art Gallery</h3>
+            <!-- Gallery items will be added dynamically -->
+        </div>
+    </div>
+
+    <script>
+        let currentAlgorithm = 'perlin';
+        let currentPalette = 'sunset';
+        let currentArt = null;
+        let gallery = [];
+
+        // Load algorithms and palettes on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAlgorithms();
+            loadPalettes();
+            generateArt(); // Generate initial art
+        });
+
+        async function loadAlgorithms() {
+            try {
+                const response = await fetch('/api/algorithms');
+                const algorithms = await response.json();
+                
+                const grid = document.getElementById('algorithmGrid');
+                grid.innerHTML = '';
+                
+                Object.entries(algorithms).forEach(([key, name]) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'algorithm-btn';
+                    btn.textContent = name.split(' - ')[0];
+                    btn.title = name;
+                    btn.onclick = () => selectAlgorithm(key);
+                    if (key === currentAlgorithm) btn.classList.add('active');
+                    grid.appendChild(btn);
+                });
+            } catch (error) {
+                console.error('Error loading algorithms:', error);
+            }
+        }
+
+        async function loadPalettes() {
+            try {
+                const response = await fetch('/api/palettes');
+                const palettes = await response.json();
+                
+                const grid = document.getElementById('paletteGrid');
+                grid.innerHTML = '';
+                
+                Object.keys(palettes).forEach(key => {
+                    const btn = document.createElement('button');
+                    btn.className = 'palette-btn';
+                    btn.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+                    btn.onclick = () => selectPalette(key);
+                    if (key === currentPalette) btn.classList.add('active');
+                    grid.appendChild(btn);
+                });
+            } catch (error) {
+                console.error('Error loading palettes:', error);
+            }
+        }
+
+        function selectAlgorithm(algorithm) {
+            currentAlgorithm = algorithm;
+            
+            // Update active button
+            document.querySelectorAll('.algorithm-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update parameters
+            updateParameters();
+        }
+
+        function selectPalette(palette) {
+            currentPalette = palette;
+            
+            // Update active button
+            document.querySelectorAll('.palette-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase() === palette) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function updateParameters() {
+            const paramsDiv = document.getElementById('parameters');
+            paramsDiv.innerHTML = '';
+            
+            const parameters = getAlgorithmParameters(currentAlgorithm);
+            
+            parameters.forEach(param => {
+                const group = document.createElement('div');
+                group.className = 'parameter-group';
+                
+                const label = document.createElement('label');
+                label.textContent = param.label;
+                group.appendChild(label);
+                
+                if (param.type === 'range') {
+                    const slider = document.createElement('input');
+                    slider.type = 'range';
+                    slider.min = param.min;
+                    slider.max = param.max;
+                    slider.step = param.step || 0.01;
+                    slider.value = param.default;
+                    slider.id = param.name + 'Slider';
+                    slider.oninput = function() {
+                        document.getElementById(param.name + 'Value').value = this.value;
+                    };
+                    group.appendChild(slider);
+                    
+                    const value = document.createElement('input');
+                    value.type = 'number';
+                    value.id = param.name + 'Value';
+                    value.value = param.default;
+                    value.oninput = function() {
+                        document.getElementById(param.name + 'Slider').value = this.value;
+                    };
+                    group.appendChild(value);
+                } else if (param.type === 'number') {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = param.name + 'Value';
+                    input.value = param.default;
+                    input.min = param.min;
+                    input.max = param.max;
+                    input.step = param.step || 1;
+                    group.appendChild(input);
+                }
+                
+                paramsDiv.appendChild(group);
+            });
+        }
+
+        function getAlgorithmParameters(algorithm) {
+            const params = {
+                'perlin': [
+                    {name: 'scale', label: 'Scale', type: 'range', min: 0.001, max: 0.1, default: 0.01, step: 0.001},
+                    {name: 'octaves', label: 'Octaves', type: 'range', min: 1, max: 8, default: 6, step: 1},
+                    {name: 'persistence', label: 'Persistence', type: 'range', min: 0.1, max: 1.0, default: 0.5, step: 0.1}
+                ],
+                'mandelbrot': [
+                    {name: 'zoom', label: 'Zoom', type: 'range', min: 0.1, max: 5.0, default: 1.0, step: 0.1},
+                    {name: 'offset_x', label: 'Offset X', type: 'range', min: -2, max: 2, default: 0, step: 0.1},
+                    {name: 'offset_y', label: 'Offset Y', type: 'range', min: -2, max: 2, default: 0, step: 0.1}
+                ],
+                'julia': [
+                    {name: 'zoom', label: 'Zoom', type: 'range', min: 0.1, max: 5.0, default: 1.0, step: 0.1},
+                    {name: 'c_real', label: 'C Real', type: 'range', min: -2, max: 2, default: -0.7, step: 0.1},
+                    {name: 'c_imag', label: 'C Imaginary', type: 'range', min: -2, max: 2, default: 0.27, step: 0.1}
+                ],
+                'cellular': [
+                    {name: 'rule', label: 'Rule', type: 'range', min: 0, max: 255, default: 30, step: 1},
+                    {name: 'generations', label: 'Generations', type: 'range', min: 50, max: 500, default: 300, step: 10}
+                ],
+                'spiral': [
+                    {name: 'num_spirals', label: 'Number of Spirals', type: 'range', min: 1, max: 10, default: 5, step: 1},
+                    {name: 'tightness', label: 'Tightness', type: 'range', min: 0.01, max: 0.5, default: 0.1, step: 0.01}
+                ],
+                'voronoi': [
+                    {name: 'num_points', label: 'Number of Points', type: 'range', min: 10, max: 200, default: 50, step: 5}
+                ],
+                'waves': [
+                    {name: 'frequency1', label: 'Frequency 1', type: 'range', min: 0.01, max: 0.1, default: 0.02, step: 0.01},
+                    {name: 'frequency2', label: 'Frequency 2', type: 'range', min: 0.01, max: 0.1, default: 0.03, step: 0.01}
+                ],
+                'lissajous': [
+                    {name: 'a', label: 'A Parameter', type: 'range', min: 1, max: 10, default: 3, step: 1},
+                    {name: 'b', label: 'B Parameter', type: 'range', min: 1, max: 10, default: 2, step: 1}
+                ],
+                'plasma': [
+                    {name: 'scale', label: 'Scale', type: 'range', min: 0.001, max: 0.1, default: 0.01, step: 0.001}
+                ],
+                'kaleidoscope': [
+                    {name: 'num_sections', label: 'Sections', type: 'range', min: 3, max: 20, default: 8, step: 1},
+                    {name: 'complexity', label: 'Complexity', type: 'range', min: 0.01, max: 0.5, default: 0.1, step: 0.01}
+                ],
+                'mandala': [
+                    {name: 'num_petals', label: 'Petals', type: 'range', min: 3, max: 20, default: 8, step: 1},
+                    {name: 'radius_scale', label: 'Radius Scale', type: 'range', min: 0.1, max: 2.0, default: 0.5, step: 0.1}
+                ],
+                'reaction_diffusion': [
+                    {name: 'iterations', label: 'Iterations', type: 'range', min: 10, max: 200, default: 100, step: 10},
+                    {name: 'feed', label: 'Feed Rate', type: 'range', min: 0.01, max: 0.1, default: 0.055, step: 0.001},
+                    {name: 'kill', label: 'Kill Rate', type: 'range', min: 0.01, max: 0.1, default: 0.062, step: 0.001}
+                ]
+            };
+            
+            return params[algorithm] || [];
+        }
+
+        async function generateArt() {
+            const loading = document.getElementById('loading');
+            const canvas = document.getElementById('artCanvas');
+            const noArt = document.getElementById('noArt');
+            
+            loading.style.display = 'block';
+            canvas.style.display = 'none';
+            noArt.style.display = 'none';
+            
+            try {
+                const parameters = getCurrentParameters();
+                
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        algorithm: currentAlgorithm,
+                        palette: currentPalette,
+                        parameters: parameters
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        
+                        loading.style.display = 'none';
+                        canvas.style.display = 'block';
+                        
+                        currentArt = data.image;
+                    };
+                    img.src = data.image;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                console.error('Error generating art:', error);
+                loading.style.display = 'none';
+                noArt.style.display = 'block';
+                alert('Error generating art: ' + error.message);
+            }
+        }
+
+
+        function getCurrentParameters() {
+            const parameters = {};
+            const inputs = document.querySelectorAll('#parameters input');
+            const algorithmParams = getAlgorithmParameters(currentAlgorithm);
+            
+            inputs.forEach(input => {
+                if (input.type === 'range' || input.type === 'number') {
+                    let name = input.id.replace('Value', '');
+                    
+                    // Only process inputs with valid IDs that end with 'Value'
+                    if (input.id && input.id.endsWith('Value')) {
+                        let value = parseFloat(input.value);
+                        
+                        // Check if this parameter should be an integer
+                        const paramDef = algorithmParams.find(p => p.name === name);
+                        if (paramDef && paramDef.step && paramDef.step >= 1) {
+                            value = Math.round(value);
+                        }
+                        
+                        parameters[name] = value;
+                    }
+                }
+            });
+            
+            console.log('Generated parameters:', parameters);
+            return parameters;
+        }
+
+        function updateParameterInputs(parameters) {
+            Object.entries(parameters).forEach(([name, value]) => {
+                const input = document.getElementById(name + 'Value') || document.querySelector(`#parameters input[name="${name}"]`);
+                if (input) {
+                    input.value = value;
+                }
+            });
+        }
+
+        function downloadArt() {
+            if (!currentArt) {
+                alert('No art to download! Generate some art first.');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = `art_${currentAlgorithm}_${Date.now()}.png`;
+            link.href = currentArt;
+            link.click();
+        }
+
+        function saveToGallery() {
+            if (!currentArt) {
+                alert('No art to save! Generate some art first.');
+                return;
+            }
+            
+            const galleryItem = {
+                id: Date.now(),
+                algorithm: currentAlgorithm,
+                palette: currentPalette,
+                image: currentArt,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            gallery.unshift(galleryItem);
+            updateGallery();
+        }
+
+        function updateGallery() {
+            const galleryDiv = document.getElementById('gallery');
+            galleryDiv.innerHTML = '<h3 style="grid-column: 1 / -1; margin-bottom: 20px; text-align: center;">🖼️ Art Gallery</h3>';
+            
+            gallery.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'gallery-item';
+                
+                itemDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.algorithm} art">
+                    <p><strong>${item.algorithm}</strong></p>
+                    <p>${item.palette} • ${item.timestamp}</p>
+                    <button class="btn" style="margin-top: 10px; padding: 5px 10px; font-size: 0.8rem;" onclick="downloadFromGallery('${item.id}')">Download</button>
+                `;
+                
+                galleryDiv.appendChild(itemDiv);
+            });
+        }
+
+        function downloadFromGallery(itemId) {
+            const item = gallery.find(i => i.id == itemId);
+            if (item) {
+                const link = document.createElement('a');
+                link.download = `gallery_${item.algorithm}_${item.id}.png`;
+                link.href = item.image;
+                link.click();
+            }
+        }
+    </script>
+</body>
+</html>
